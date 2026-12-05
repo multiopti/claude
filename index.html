@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code en la web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a clear class handout shown on a projector
+   IDEA an annotated product tour, like a labelled appliance diagram in a manual
+   PICTURE a large mock-up of a web session, lettered callouts explained beside it on a vermilion field
+   COLOUR white / near-black ground, ink, vermilion #ff4a1c as the one solid field, warm greys
+   TYPE Sofia Sans Condensed 800 for titles + Instrument Sans for text
+   LAYOUT laptop: title row, then vermilion band with mock (2/3) + legend (1/3); phone: title, mock, legend stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141110,#f4eee9);--mute:light-dark(#5d5651,#b5aaa3);--acc:#ff4a1c;--acc-ink:#140a06;--panel:light-dark(#f4f1ee,#1e1714);--line:light-dark(#e2ddd8,#3a2f2a);--win:light-dark(#ffffff,#1a1311);--code:light-dark(#f7f4f1,#231b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(32px,4vw,44px);margin-bottom:12px}
+h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font:15px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:15px;padding-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+nav.scroll a{text-decoration:none;color:var(--mute);padding:6px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{font-size:19px;color:var(--mute);margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.hero{background:var(--acc);color:var(--acc-ink)}
+.hero .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start}
+.win{background:var(--win);color:var(--ink);border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 24px 48px -24px rgba(0,0,0,.45);overflow:hidden;font-size:14px;line-height:1.45}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.url{flex:1;margin-left:10px;background:var(--win);border:1px solid var(--line);border-radius:6px;padding:3px 10px;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:440px}
+.side{border-right:1px solid var(--line);padding:14px 10px;background:var(--panel);position:relative}
+.new{display:block;width:100%;border:1px solid var(--line);background:var(--win);border-radius:8px;padding:8px;font:600 13px "Instrument Sans",sans-serif;color:var(--ink);text-align:left}
+.ses{list-style:none;margin:12px 0 0;padding:0}
+.ses li{padding:8px;border-radius:6px;color:var(--mute);font-size:13px}
+.ses li.on{background:var(--win);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.ses small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.main{display:flex;flex-direction:column;position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);position:relative}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:600}
+.log{flex:1;padding:14px;display:flex;flex-direction:column;gap:9px;position:relative}
+.msg{max-width:88%}
+.msg.you{align-self:flex-end;background:var(--panel);border-radius:10px 10px 2px 10px;padding:8px 12px}
+.tool{display:flex;gap:8px;align-items:baseline;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);padding:4px 8px;border-left:2px solid var(--line);transition:border-color .3s,color .3s}
+.tool b{color:var(--ink);font-weight:600}
+.tool.live{border-color:var(--acc);color:var(--ink)}
+.diff{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 12px;position:relative}
+.add{color:light-dark(#1d7a35,#5fd27f);font-weight:600}
+.pr{background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.box{margin:0 14px 14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;position:relative}
+.send{width:28px;height:28px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700}
+.tag{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--acc-ink);color:#fff;font:800 14px/26px "Sofia Sans Condensed",sans-serif;text-align:center;box-shadow:0 0 0 3px var(--acc)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.legend li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.legend .tag{position:static}
+.legend b{display:block;font-size:18px}
+.legend span{font-size:15.5px;line-height:1.45}
+.hero h2{font-size:30px;margin-bottom:6px}
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:6px;background:var(--acc);border-radius:3px}
+.route li{position:relative;text-align:center;padding:0 10px}
+.stop{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:6px solid var(--acc);display:grid;place-items:center;position:relative}
+.stop svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route li.cur .stop{background:var(--acc)}
+.route li.cur .stop svg{stroke:#fff}
+.route h3{font-size:20px;margin-bottom:4px}
+.route p{font-size:15px;color:var(--mute);margin:0 auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px}
+.req{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.req li{border-top:1px solid var(--line);padding-top:12px}
+.req b{display:block}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.steps li::before{content:counter(s);font:800 34px/1 "Sofia Sans Condensed",sans-serif;color:var(--acc)}
+.steps p{margin:2px 0 0;font-size:16px}
+.alt{background:var(--panel)}
+.prompts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.pc h3{font-size:19px}
+.pc q{quotes:none;font-size:16px;flex:1}
+.copy{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+.copy:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:20px}
+.tips p{font-size:16px;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:16px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+thead th{border-bottom:2px solid var(--ink)}
+tbody th{color:var(--mute);font-weight:600;width:22%}
+.warn{border-left:6px solid var(--acc);padding:4px 0 4px 18px}
+.warn li{margin-bottom:8px}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:1000px){.app{grid-template-columns:150px minmax(0,1fr)}.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.legend{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.route{grid-template-columns:minmax(0,1fr);gap:18px}.route::before{left:23px;right:auto;top:20px;bottom:20px;width:6px;height:auto}.route li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;text-align:left;padding:0}.stop{margin:0}.route p{margin:0}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.tips{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0;width:auto}.stack td{display:flex;justify-content:space-between;gap:12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none;max-width:45%}}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}}
+</style>
+</head>
+<body>
+<div class="band" style="padding-block:0"><nav class="scroll in" aria-label="Secciones">
+<a href="#interfaz">La interfaz</a><a href="#flujo">Cómo funciona</a><a href="#requisitos">Antes de empezar</a><a href="#primera">Primera sesión</a><a href="#ejemplos">Ejemplos de prompts</a><a href="#consejos">Buenas prácticas</a><a href="#comparar">Web o terminal</a><a href="#cuidado">Precauciones</a>
+</nav></div>
+
+<header class="band"><div class="in top">
+<h1>Claude Code en la web</h1>
+<p class="lead">Un asistente de programación que trabaja <b>en la nube sobre tu repositorio de GitHub</b>. Le describes una tarea en lenguaje natural; él lee el código, ejecuta comandos, hace los cambios y los sube a una rama para que los revises. Solo necesitas el navegador: <a href="https://claude.ai/code">claude.ai/code</a>.</p>
+</div></header>
+
+<section class="band hero" id="interfaz"><div class="in">
+<div class="win" role="img" aria-label="Ejemplo de una sesión de Claude Code en la web">
+<div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">claude.ai/code</span></div>
+<div class="app">
+<aside class="side"><span class="tag" style="right:-13px;top:10px">A</span>
+<span class="new">+ Nueva sesión</span>
+<ul class="ses">
+<li class="on">Agregar README<small>trabajando…</small></li>
+<li>Corregir prueba de login<small>listo para revisar</small></li>
+<li>Actualizar dependencias<small>ayer</small></li>
+</ul></aside>
+<div class="main">
+<div class="chips"><span class="tag" style="right:10px;top:6px">B</span>
+<span class="chip">Repo <b>mi-org/sitio-curso</b></span><span class="chip">Rama <b>claude/agregar-readme</b></span><span class="chip">Entorno <b>predeterminado</b></span></div>
+<div class="log" id="log"><span class="tag" style="right:10px;top:44%">C</span>
+<div class="msg you">Crea un README.md que explique cómo instalar y ejecutar el proyecto.</div>
+<div class="msg">Primero reviso la estructura del repositorio.</div>
+<div class="tool"><b>Bash</b> ls -la</div>
+<div class="tool"><b>Leer</b> package.json</div>
+<div class="tool"><b>Escribir</b> README.md</div>
+<div class="tool"><b>Bash</b> git commit &amp;&amp; git push</div>
+<div class="msg">Listo: README.md con instalación, uso y scripts disponibles.</div>
+<div class="diff"><span class="tag" style="right:-13px;top:-13px">D</span><span>README.md <span class="add">+42</span> −0</span><span class="pr">Crear PR</span></div>
+</div>
+<div class="box"><span class="tag" style="left:-13px;top:-13px">E</span><span>Responde o da otra instrucción…</span><span class="send" aria-hidden="true">↑</span></div>
+</div></div></div>
+<div>
+<h2>Las partes de la pantalla</h2>
+<ol class="legend">
+<li><span class="tag">A</span><div><b>Sesiones</b><span>Cada tarea es una sesión. Puedes tener varias trabajando a la vez y volver a cualquiera.</span></div></li>
+<li><span class="tag">B</span><div><b>Repositorio, rama y entorno</b><span>Qué código se clona, en qué rama se suben los cambios y con qué red y configuración.</span></div></li>
+<li><span class="tag">C</span><div><b>Conversación y herramientas</b><span>Ves en vivo lo que hace: archivos que lee, comandos que ejecuta y su razonamiento.</span></div></li>
+<li><span class="tag">D</span><div><b>Cambios y Pull Request</b><span>El resumen del diff. Desde aquí creas el PR cuando estás conforme.</span></div></li>
+<li><span class="tag">E</span><div><b>Caja de mensaje</b><span>Corrige el rumbo, pide ajustes o una explicación en cualquier momento.</span></div></li>
+</ol></div>
+</div></section>
+
+<section class="band" id="flujo"><div class="in">
+<h2>Cómo funciona una sesión</h2>
+<p>Todo ocurre en una máquina temporal en la nube, no en tu computadora. El resultado queda en GitHub.</p>
+<ol class="route" id="route">
+<li><div class="stop"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div><div><h3>Describes la tarea</h3><p>En lenguaje natural, con el contexto que tengas.</p></div></li>
+<li><div class="stop"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z"/></svg></div><div><h3>Se clona el repo</h3><p>En un contenedor aislado con tu entorno configurado.</p></div></li>
+<li><div class="stop"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div><div><h3>Claude trabaja</h3><p>Lee, ejecuta pruebas, edita y verifica.</p></div></li>
+<li><div class="stop"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 8v8M18 11c0 4-6 3-10 6"/></svg></div><div><h3>Push a una rama</h3><p>Los cambios se suben a una rama <code>claude/…</code></p></div></li>
+<li><div class="stop"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div><h3>Revisas y decides</h3><p>Pides ajustes o creas el Pull Request.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band alt" id="requisitos"><div class="in grid2">
+<div><h2>Antes de empezar</h2>
+<p>Se configura una sola vez. Después cada sesión arranca en segundos.</p>
+<ul class="req">
+<li><b>Cuenta de Claude con plan de pago</b>Claude Code en la web está incluido en los planes Pro, Max, Team y Enterprise.</li>
+<li><b>Repositorio en GitHub</b>Puede ser privado. Si está vacío, Claude también puede crear el proyecto desde cero.</li>
+<li><b>Conectar GitHub</b>Autoriza tu cuenta e instala la aplicación de Claude en los repositorios que quieras usar.</li>
+<li><b>Entorno</b>Define el acceso a red, variables de entorno y un script de instalación opcional (por ejemplo, <code>npm install</code>).</li>
+</ul></div>
+<div id="primera"><h2>Tu primera sesión</h2>
+<ol class="steps">
+<li><div><h3>Entra a claude.ai/code</h3><p>Desde el navegador, la app de escritorio o el móvil.</p></div></li>
+<li><div><h3>Elige repositorio y entorno</h3><p>Selecciona el repo de GitHub y el entorno con el que va a trabajar.</p></div></li>
+<li><div><h3>Escribe la tarea</h3><p>Sé concreto: qué quieres, dónde y cómo sabrás que está bien.</p></div></li>
+<li><div><h3>Sigue el progreso</h3><p>Observa los pasos y redirige si va por mal camino. Puedes cerrar la pestaña: la sesión continúa.</p></div></li>
+<li><div><h3>Revisa y crea el PR</h3><p>Lee el diff, pide cambios si hace falta y abre el Pull Request.</p></div></li>
+</ol></div>
+</div></section>
+
+<section class="band" id="ejemplos"><div class="in">
+<h2>Ejemplos de prompts para practicar</h2>
+<p>Empieza con tareas pequeñas y verificables. Copia uno y pruébalo en clase.</p>
+<div class="prompts" id="prompts"></div>
+</div></section>
+
+<section class="band alt" id="consejos"><div class="in">
+<h2>Buenas prácticas</h2>
+<div class="tips">
+<div><h3>Una tarea, una sesión</h3><p>Tareas acotadas dan mejores resultados y diffs fáciles de revisar. Para trabajo grande, divide en partes.</p></div>
+<div><h3>Explica cómo verificar</h3><p>Indica el comando de pruebas o el resultado esperado. Claude lo ejecuta y corrige hasta que pase.</p></div>
+<div><h3>Usa CLAUDE.md</h3><p>Un archivo en la raíz del repo con convenciones y comandos. Claude lo lee al iniciar cada sesión. <code>/init</code> lo genera.</p></div>
+<div><h3>Pide un plan primero</h3><p>Para cambios grandes: «antes de editar, propón un plan». Lo ajustas y luego lo ejecuta.</p></div>
+<div><h3>Trabaja en paralelo</h3><p>Lanza varias sesiones independientes y revísalas cuando terminen, incluso desde el teléfono.</p></div>
+<div><h3>Revisa siempre</h3><p>Trátalo como el trabajo de un colega: lee el diff y las pruebas antes de fusionar.</p></div>
+</div></div></section>
+
+<section class="band" id="comparar"><div class="in">
+<h2>¿Web o terminal?</h2>
+<p>Es el mismo Claude Code. Cambia dónde se ejecuta.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Web (claude.ai/code)</th><th>Terminal (CLI)</th></tr></thead>
+<tbody>
+<tr><th>Dónde corre</th><td>Contenedor en la nube</td><td>Tu computadora</td></tr>
+<tr><th>Instalación</th><td>Ninguna, solo el navegador</td><td>Se instala localmente</td></tr>
+<tr><th>Archivos</th><td>Repositorio de GitHub clonado</td><td>Tus archivos locales</td></tr>
+<tr><th>Si cierras la ventana</th><td>Sigue trabajando</td><td>Se detiene con la terminal</td></tr>
+<tr><th>Ideal para</th><td>Delegar tareas, trabajar en paralelo, desde cualquier dispositivo</td><td>Trabajo interactivo con tus herramientas y servicios locales</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="cuidado"><div class="in grid2">
+<div><h2>Precauciones</h2><p>Lo que conviene recordar en el día a día.</p></div>
+<ul class="warn">
+<li><b>El contenedor es temporal.</b> Solo se conserva lo que se sube a GitHub.</li>
+<li><b>La red está restringida</b> según el entorno. Si falta acceso a un servicio, se ajusta en la configuración del entorno.</li>
+<li><b>No pegues contraseñas ni claves</b> en el chat ni en variables de entorno de texto plano.</li>
+<li><b>Revisa antes de fusionar.</b> Claude no crea PRs ni fusiona sin que lo pidas.</li>
+</ul></div></section>
+
+<footer class="band"><div class="in">
+<span>Material de apoyo para el curso. Ejemplo de la pantalla simplificado con fines didácticos.</span>
+<a href="https://code.claude.com/docs/en/claude-code-on-the-web">Documentación oficial</a>
+</div></footer>
+
+<script>
+{
+const P=[
+["Documentar","Crea un README.md que explique qué hace este proyecto, cómo instalarlo y cómo ejecutarlo."],
+["Entender código","Explícame la estructura de este repositorio: qué hace cada carpeta y por dónde empieza la ejecución. No cambies nada."],
+["Corregir un error","Las pruebas fallan al ejecutar npm test. Encuentra la causa, corrígela y confirma que todas pasan."],
+["Agregar pruebas","Escribe pruebas unitarias para las funciones de utils/fechas.js, cubriendo casos borde."],
+["Crear desde cero","Crea una página web estática con HTML y CSS para presentar un curso, con secciones de temario y contacto."],
+["Planificar","Quiero agregar inicio de sesión con Google. Antes de editar, propón un plan con los archivos que vas a tocar."]
+];
+const box=document.getElementById('prompts');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+box.innerHTML=P.map((p,i)=>`<div class="pc"><h3>${esc(p[0])}</h3><q>${esc(p[1])}</q><button class="copy" type="button" id="copy-${i}" data-i="${i}">Copiar</button></div>`).join('');
+box.addEventListener('click',e=>{
+const b=e.target.closest('.copy');if(!b)return;
+const t=P[+b.dataset.i][1];
+const done=m=>{b.textContent=m;setTimeout(()=>{b.textContent='Copiar'},1600)};
+try{navigator.clipboard.writeText(t).then(()=>done('Copiado'),()=>done('Selecciona y copia'))}catch(_){done('Selecciona y copia')}
+});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tools=[...document.querySelectorAll('#log .tool')];
+const stops=[...document.querySelectorAll('#route li')];
+let k=0;
+const tick=()=>{
+tools.forEach((t,i)=>t.classList.toggle('live',i===k%tools.length));
+stops.forEach((s,i)=>s.classList.toggle('cur',i===k%stops.length));
+k++;
+};
+tick();
+if(!still){const timer=setInterval(tick,1800)}
+}
+</script>
+</body>
+</html>
